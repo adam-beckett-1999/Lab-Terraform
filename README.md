@@ -9,7 +9,8 @@ terraform/
   environments/
     proxmox/
       homelab/             # Proxmox cluster configuration
-  modules/                 # Reusable modules for future infrastructure
+  modules/
+    proxmox_vm/            # Reusable full-clone VM module
 ```
 
 Each environment is an independent Terraform root module. This keeps provider
