@@ -117,7 +117,7 @@ locals {
 | `on_boot` | Start the VM when the Proxmox node boots |
 | `agent_enabled` | Enable the QEMU guest agent |
 | `network_bridge` | Optional bridge, such as `vmbr0` |
-| `clone_datastore_id` | Optional datastore for the full clone |
+| `datastore_id` | Datastore for the cloned VM |
 | `clone_full` | Full clone (`true`) or linked clone (`false`) |
 | `clone_retries` | Clone retry count |
 

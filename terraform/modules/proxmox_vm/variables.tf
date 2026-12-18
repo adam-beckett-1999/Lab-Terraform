@@ -88,8 +88,8 @@ variable "network_bridge" {
   default     = null
 }
 
-variable "clone_datastore_id" {
-  description = "The datastore to use for the full clone."
+variable "datastore_id" {
+  description = "The datastore to use for the cloned VM."
   type        = string
   default     = null
 }

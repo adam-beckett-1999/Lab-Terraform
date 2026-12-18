@@ -12,7 +12,7 @@ resource "proxmox_virtual_environment_vm" "this" {
     vm_id        = var.template_vmid
     full         = var.clone_full
     retries      = var.clone_retries
-    datastore_id = var.clone_datastore_id
+    datastore_id = var.datastore_id
   }
 
   cpu {
