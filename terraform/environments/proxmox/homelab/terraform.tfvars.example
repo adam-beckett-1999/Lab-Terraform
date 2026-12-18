@@ -6,3 +6,6 @@ proxmox_api_token = "terraform@pve!provider=replace-with-your-secret"
 
 # Set to true only when the endpoint uses a self-signed certificate.
 proxmox_insecure = false
+
+# Optional cloud-init password. Keep real passwords out of source control.
+# cloud_init_password = "replace-with-a-strong-password"

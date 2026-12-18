@@ -20,3 +20,10 @@ variable "proxmox_insecure" {
   type        = bool
   default     = false
 }
+
+variable "cloud_init_password" {
+  description = "The password created by cloud-init. Defaults to TF_VAR_cloud_init_password."
+  type        = string
+  default     = null
+  sensitive   = true
+}

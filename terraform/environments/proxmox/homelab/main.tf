@@ -5,23 +5,31 @@ module "proxmox_vms" {
 
   source = "../../../modules/proxmox_vm"
 
-  name           = each.value.name
-  vm_id          = each.value.vm_id
-  template_vmid  = each.value.template_vmid
-  node_name      = each.value.node_name
-  cpu_cores      = each.value.cpu_cores
-  cpu_sockets    = each.value.cpu_sockets
-  memory_mb      = each.value.memory_mb
-  ipv4_address   = each.value.ipv4_address
-  started        = each.value.started
-  description    = try(each.value.description, null)
-  tags           = try(each.value.tags, null)
-  on_boot        = try(each.value.on_boot, null)
-  agent_enabled  = try(each.value.agent_enabled, null)
-  network_bridge = try(each.value.network_bridge, null)
-  datastore_id   = try(each.value.datastore_id, null)
-  clone_full     = try(each.value.clone_full, true)
-  clone_retries  = try(each.value.clone_retries, 3)
+  name                    = each.value.name
+  vm_id                   = each.value.vm_id
+  template_vmid           = each.value.template_vmid
+  node_name               = each.value.node_name
+  cpu_cores               = each.value.cpu_cores
+  cpu_sockets             = each.value.cpu_sockets
+  memory_mb               = each.value.memory_mb
+  ipv4_address            = each.value.ipv4_address
+  started                 = each.value.started
+  description             = try(each.value.description, null)
+  tags                    = try(each.value.tags, null)
+  on_boot                 = try(each.value.on_boot, null)
+  agent_enabled           = try(each.value.agent_enabled, null)
+  network_bridge          = try(each.value.network_bridge, null)
+  datastore_id            = try(each.value.datastore_id, null)
+  cloud_init_datastore_id = try(each.value.cloud_init_datastore_id, null)
+  ipv4_gateway            = try(each.value.ipv4_gateway, null)
+  cloud_init_dns_domain   = try(each.value.cloud_init_dns_domain, null)
+  cloud_init_dns_servers  = try(each.value.cloud_init_dns_servers, null)
+  cloud_init_username     = try(each.value.cloud_init_username, null)
+  cloud_init_password     = var.cloud_init_password
+  cloud_init_ssh_keys     = try(each.value.cloud_init_ssh_keys, null)
+  cloud_init_upgrade      = try(each.value.cloud_init_upgrade, null)
+  clone_full              = try(each.value.clone_full, true)
+  clone_retries           = try(each.value.clone_retries, 3)
 }
 
 output "proxmox_version" {

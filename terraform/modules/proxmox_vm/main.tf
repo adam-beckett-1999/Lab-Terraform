@@ -43,9 +43,32 @@ resource "proxmox_virtual_environment_vm" "this" {
   }
 
   initialization {
+    datastore_id = var.cloud_init_datastore_id
+    upgrade      = var.cloud_init_upgrade
+
+    dynamic "dns" {
+      for_each = var.cloud_init_dns_domain == null && var.cloud_init_dns_servers == null ? [] : [1]
+
+      content {
+        domain  = var.cloud_init_dns_domain
+        servers = var.cloud_init_dns_servers
+      }
+    }
+
     ip_config {
       ipv4 {
         address = var.ipv4_address
+        gateway = var.ipv4_gateway
+      }
+    }
+
+    dynamic "user_account" {
+      for_each = var.cloud_init_username == null && var.cloud_init_password == null && var.cloud_init_ssh_keys == null ? [] : [1]
+
+      content {
+        username = var.cloud_init_username
+        password = var.cloud_init_password
+        keys     = var.cloud_init_ssh_keys
       }
     }
   }

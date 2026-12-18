@@ -94,6 +94,12 @@ variable "datastore_id" {
   default     = null
 }
 
+variable "cloud_init_datastore_id" {
+  description = "The datastore to use for the cloud-init disk."
+  type        = string
+  default     = null
+}
+
 variable "clone_full" {
   description = "Whether to create a full clone instead of a linked clone."
   type        = bool
@@ -120,6 +126,49 @@ variable "ipv4_address" {
     condition     = var.ipv4_address == "dhcp" || can(cidrhost(var.ipv4_address, 0))
     error_message = "The IPv4 address must be dhcp or a valid CIDR address."
   }
+}
+
+variable "ipv4_gateway" {
+  description = "The IPv4 gateway for static cloud-init networking."
+  type        = string
+  default     = null
+}
+
+variable "cloud_init_dns_domain" {
+  description = "The DNS search domain supplied by cloud-init."
+  type        = string
+  default     = null
+}
+
+variable "cloud_init_dns_servers" {
+  description = "The DNS servers supplied by cloud-init."
+  type        = list(string)
+  default     = null
+}
+
+variable "cloud_init_username" {
+  description = "The username created by cloud-init."
+  type        = string
+  default     = null
+}
+
+variable "cloud_init_password" {
+  description = "The password created by cloud-init."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "cloud_init_ssh_keys" {
+  description = "SSH public keys added by cloud-init."
+  type        = list(string)
+  default     = null
+}
+
+variable "cloud_init_upgrade" {
+  description = "Whether cloud-init upgrades packages on first boot."
+  type        = bool
+  default     = null
 }
 
 variable "started" {

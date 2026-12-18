@@ -118,6 +118,14 @@ locals {
 | `agent_enabled` | Enable the QEMU guest agent |
 | `network_bridge` | Optional bridge, such as `vmbr0` |
 | `datastore_id` | Datastore for the cloned VM |
+| `cloud_init_datastore_id` | Datastore for the cloud-init disk |
+| `ipv4_gateway` | IPv4 gateway for static cloud-init networking |
+| `cloud_init_dns_domain` | DNS search domain |
+| `cloud_init_dns_servers` | DNS servers |
+| `cloud_init_username` | Username created by cloud-init |
+| `cloud_init_password` | Optional sensitive password created by cloud-init |
+| `cloud_init_ssh_keys` | SSH public keys added by cloud-init |
+| `cloud_init_upgrade` | Upgrade packages during first boot |
 | `clone_full` | Full clone (`true`) or linked clone (`false`) |
 | `clone_retries` | Clone retry count |
 
@@ -188,8 +196,11 @@ Create these keys:
 | `TF_VAR_proxmox_endpoint`      | `https://proxmox.example.com:8006/` |
 | `TF_VAR_proxmox_api_token`     | `terraform@pve!provider=secret` |
 | `TF_VAR_proxmox_insecure`      | `false`; use `true` only for a trusted test endpoint with a self-signed certificate |
+| `TF_VAR_cloud_init_password`   | Optional cloud-init password |
 
 Store `TF_VAR_proxmox_api_token` in the Variable Group's **Secrets** tab.
+Store `TF_VAR_cloud_init_password` in the **Secrets** tab when a cloud-init
+password is needed. It is passed to every VM that enables a user account.
 The VM map is not a Semaphore variable. Set
 `TF_VAR_proxmox_insecure=false` for a certificate that validates for the
 endpoint URL. For a trusted test endpoint with a self-signed certificate,
