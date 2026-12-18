@@ -42,6 +42,26 @@ resource "proxmox_virtual_environment_vm" "this" {
     }
   }
 
+  dynamic "smbios" {
+    for_each = (
+      var.smbios_family == null &&
+      var.smbios_manufacturer == null &&
+      var.smbios_product == null &&
+      var.smbios_serial == null &&
+      var.smbios_sku == null &&
+      var.smbios_version == null
+    ) ? [] : [1]
+
+    content {
+      family       = var.smbios_family
+      manufacturer = var.smbios_manufacturer
+      product      = var.smbios_product
+      serial       = var.smbios_serial
+      sku          = var.smbios_sku
+      version      = var.smbios_version
+    }
+  }
+
   initialization {
     datastore_id = var.cloud_init_datastore_id
     upgrade      = var.cloud_init_upgrade

@@ -16,6 +16,11 @@ locals {
       on_boot                 = true
       datastore_id            = "local-zfs"
       cloud_init_datastore_id = "local-zfs"
+      smbios_family           = "ProxmoxVE"
+      smbios_manufacturer     = "Proxmox"
+      smbios_product          = "PveQemuManagement"
+      smbios_serial           = "PVE26121816181924"
+      smbios_version          = "v1"
       # ipv4_gateway            = "10.0.20.1"
       # cloud_init_dns_domain   = "example.internal"
       # cloud_init_dns_servers  = ["10.0.20.1", "1.1.1.1"]
