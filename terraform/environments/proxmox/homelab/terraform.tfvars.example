@@ -1,0 +1,8 @@
+proxmox_endpoint = "https://proxmox.example.com:8006/"
+
+# Create this token in Proxmox and paste it here only for local use.
+# This file is ignored by Git; never commit a real token.
+proxmox_api_token = "terraform@pve!provider=replace-with-your-secret"
+
+# Set to true only when the endpoint uses a self-signed certificate.
+proxmox_insecure = false
