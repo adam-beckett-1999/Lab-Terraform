@@ -6,7 +6,7 @@ locals {
       tags          = ["docker", "debian-13", "cloud-init"]
       vm_id         = 210
       template_vmid = 1000
-      node_name     = "LAB-PROXMOX-HV-01"
+      node_name     = "PVE-CORE-NODE-01"
       cpu_cores     = 4
       cpu_sockets   = 2
       memory_mb     = 8192
