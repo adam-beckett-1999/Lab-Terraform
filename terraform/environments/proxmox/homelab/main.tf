@@ -1,7 +1,7 @@
 data "proxmox_version" "current" {}
 
 module "proxmox_vms" {
-  for_each = var.proxmox_vms
+  for_each = local.proxmox_vms
 
   source = "../../../modules/proxmox_vm"
 
@@ -14,14 +14,14 @@ module "proxmox_vms" {
   memory_mb          = each.value.memory_mb
   ipv4_address       = each.value.ipv4_address
   started            = each.value.started
-  description        = each.value.description
-  tags               = each.value.tags
-  on_boot            = each.value.on_boot
-  agent_enabled      = each.value.agent_enabled
-  network_bridge     = each.value.network_bridge
-  clone_datastore_id = each.value.clone_datastore_id
-  clone_full         = each.value.clone_full
-  clone_retries      = each.value.clone_retries
+  description        = try(each.value.description, null)
+  tags               = try(each.value.tags, null)
+  on_boot            = try(each.value.on_boot, null)
+  agent_enabled      = try(each.value.agent_enabled, null)
+  network_bridge     = try(each.value.network_bridge, null)
+  clone_datastore_id = try(each.value.clone_datastore_id, null)
+  clone_full         = try(each.value.clone_full, true)
+  clone_retries      = try(each.value.clone_retries, 3)
 }
 
 output "proxmox_version" {

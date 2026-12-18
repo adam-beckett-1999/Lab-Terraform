@@ -10,9 +10,10 @@ This environment uses the
 [bpg/proxmox](https://registry.terraform.io/providers/bpg/proxmox/latest)
 provider to create full clones from existing Proxmox VM templates.
 
-The VM list is defined by the `proxmox_vms` map. The environment passes each
-entry to the reusable `terraform/modules/proxmox_vm` module, which applies the
-requested CPU, memory, clone, network, and lifecycle settings.
+The VM list is committed in `vms.tf` as the `local.proxmox_vms` map. The
+environment passes each entry to the reusable `terraform/modules/proxmox_vm`
+module, which applies the requested CPU, memory, clone, network, and lifecycle
+settings.
 
 The example configuration creates one VM:
 
@@ -48,7 +49,7 @@ Edit `terraform.tfvars`:
 2. Replace the API token placeholder.
 3. Set `proxmox_insecure = true` only if the endpoint uses a trusted
    self-signed certificate.
-4. Review the `proxmox_vms` entries. Use unique VM names and VMIDs.
+4. Review the committed VM entries in `vms.tf`. Use unique VM names and VMIDs.
 5. Uncomment optional settings as needed.
 
 The `.tfvars` file is ignored by Git. Never commit real credentials.
@@ -76,25 +77,26 @@ terraform apply
 Terraform will ask for confirmation unless you pass `-auto-approve`.
 
 The `proxmox_version` data source reads the cluster version and produces a
-non-sensitive output. The environment creates no VMs until `proxmox_vms` is
-provided.
+non-sensitive output.
 
 ## Configuring VMs
 
-Each entry in `proxmox_vms` uses the following shape:
+Each entry in `local.proxmox_vms` uses the following shape in `vms.tf`:
 
 ```hcl
-proxmox_vms = {
-  "VM-DEB-DOCKER-01" = {
-    name          = "VM-DEB-DOCKER-01"
-    vm_id         = 210
-    template_vmid = 1000
-    node_name     = "LAB-PROXMOX-HV-01"
-    cpu_cores     = 4
-    cpu_sockets   = 2
-    memory_mb     = 8192
-    ipv4_address  = "dhcp"
-    started       = false
+locals {
+  proxmox_vms = {
+    "VM-DEB-DOCKER-01" = {
+      name          = "VM-DEB-DOCKER-01"
+      vm_id         = 210
+      template_vmid = 1000
+      node_name     = "LAB-PROXMOX-HV-01"
+      cpu_cores     = 4
+      cpu_sockets   = 2
+      memory_mb     = 8192
+      ipv4_address  = "dhcp"
+      started       = false
+    }
   }
 }
 ```
@@ -166,13 +168,18 @@ reach the Proxmox API endpoint.
 ### 1. Add the repository
 
 In the Semaphore project, add this Git repository. Use the branch that contains
-the configuration, usually `main`.
+the configuration, usually `main`. After pushing VM changes, refresh the
+repository in Semaphore before starting a task.
 
 ### 2. Create a variable group
 
-Create a Variable Group for this environment. Semaphore injects variable-group
-values as environment variables. Terraform input variables must use the
-`TF_VAR_` prefix.
+Create a Variable Group for this environment. In the Variable Group's
+**Variables** tab, put the Terraform credential keys in the **Environment
+variables** section.
+
+Terraform input variables must use the `TF_VAR_` prefix. Semaphore's
+**Environment variables** section exports them to Terraform. The VM list is
+not passed through Semaphore; it comes from the committed `vms.tf` file.
 
 Create these keys:
 
@@ -180,33 +187,14 @@ Create these keys:
 | ------------------------------ | ----- |
 | `TF_VAR_proxmox_endpoint`      | `https://proxmox.example.com:8006/` |
 | `TF_VAR_proxmox_api_token`     | `terraform@pve!provider=secret` |
-| `TF_VAR_proxmox_insecure`      | `false` |
-| `TF_VAR_proxmox_vms`           | JSON string containing the VM map |
+| `TF_VAR_proxmox_insecure`      | `false`; use `true` only for a trusted test endpoint with a self-signed certificate |
 
 Store `TF_VAR_proxmox_api_token` in the Variable Group's **Secrets** tab.
-`TF_VAR_proxmox_vms` contains infrastructure settings and can remain a regular
-variable, but it can be a secret if your policy requires it.
-
-For `TF_VAR_proxmox_vms`, enter a JSON object as the value:
-
-```json
-{
-  "VM-DEB-DOCKER-01": {
-    "name": "VM-DEB-DOCKER-01",
-    "vm_id": 210,
-    "template_vmid": 1000,
-    "node_name": "LAB-PROXMOX-HV-01",
-    "cpu_cores": 4,
-    "cpu_sockets": 2,
-    "memory_mb": 8192,
-    "ipv4_address": "dhcp",
-    "started": false
-  }
-}
-```
-
-Terraform parses the JSON string into the `map(object(...))` variable. Optional
-object fields use their defaults when omitted.
+The VM map is not a Semaphore variable. Set
+`TF_VAR_proxmox_insecure=false` for a certificate that validates for the
+endpoint URL. For a trusted test endpoint with a self-signed certificate,
+set it to `true` to bypass certificate verification. Never use insecure TLS
+for a production endpoint.
 
 Do not put real credentials or a real `terraform.tfvars` file in the repository.
 The example file is for local use only.
@@ -218,7 +206,7 @@ In **Task Templates**, create a new template and configure:
 - **Name:** `Proxmox homelab`
 - **App:** Terraform or OpenTofu
 - **Repository:** the repository added above
-- **Branch:** the branch containing the configuration
+- **Branch:** `main` or another branch that contains the current `vms.tf`
 - **Playbook / Script filename:** `terraform/environments/proxmox/homelab`
 - **Variable Group:** the Variable Group created above
 - **Inventory:** leave empty unless you intentionally use a Terraform workspace
@@ -227,7 +215,8 @@ The playbook filename is the environment directory, not a `.tf` file. Semaphore
 changes to that directory before running Terraform, so the provider lock file
 and configuration are discovered automatically.
 
-Semaphore runs `terraform init` automatically before each task.
+Semaphore runs `terraform init` automatically before each task. It also
+initializes the local `proxmox_vm` module from the relative path in `main.tf`.
 
 ### 4. Run a plan
 
@@ -237,10 +226,16 @@ applying changes.
 Review the task log for:
 
 - Provider initialization errors
-- Authentication or TLS errors
+- Authentication errors
+- TLS certificate validation errors
 - Missing template VMIDs
 - VMID conflicts
 - Unexpected VM additions, changes, or deletions
+
+If the endpoint certificate does not validate, confirm that
+`TF_VAR_proxmox_insecure` is set to `true` only for the trusted test endpoint.
+For production, configure a certificate whose hostname or IP subject
+alternative name matches the endpoint and keep the value `false`.
 
 If the plan is successful, the output should include the planned clone for
 `VM-DEB-DOCKER-01` and no unexpected resources.
@@ -259,7 +254,7 @@ After apply, check the task log and the Proxmox UI. The VM should exist on
 
 ### Updating the VM set
 
-1. Edit `proxmox_vms` in the repository or in the Semaphore Variable Group.
+1. Edit `local.proxmox_vms` in `vms.tf`.
 2. Run a plan task.
 3. Review the plan.
 4. Apply the change.
@@ -268,15 +263,14 @@ Changing a VM's `vm_id`, `template_vmid`, or `node_name` may replace the VM.
 Changing CPU, memory, tags, description, or other in-place settings normally
 updates the existing VM. Review the plan before applying.
 
-To remove a VM, remove its entry from `proxmox_vms` and apply. Terraform will
-destroy the VM represented by that entry.
+To remove a VM, remove its entry from `local.proxmox_vms` and apply. Terraform
+will destroy the VM represented by that entry.
 
 ### Workspaces
 
-Semaphore supports Terraform workspaces, but workspace-specific variables are
-not supported. If the same template is used for multiple environments, keep
-the environment-specific `TF_VAR_proxmox_vms` values in separate Variable
-Groups or separate task templates.
+Semaphore supports Terraform workspaces. Because VM definitions are committed
+to the repository, use separate environment directories or branches when
+different workspaces require different VM sets.
 
 ## State
 
