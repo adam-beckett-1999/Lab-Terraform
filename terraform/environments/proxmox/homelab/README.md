@@ -57,14 +57,10 @@ The `.tfvars` file is ignored by Git. Never commit real credentials.
 Initialize and validate:
 
 ```sh
-terraform init -backend-config=backend.hcl
+terraform init
 terraform fmt -check
 terraform validate
 ```
-
-The environment uses an S3 backend, but backend settings are intentionally
-not committed. Create a local `backend.hcl` from the example before the first
-initialization, as described in [Persistent S3 backend](#persistent-s3-backend).
 
 Review the deployment:
 
@@ -294,117 +290,20 @@ Semaphore supports Terraform workspaces. Because VM definitions are committed
 to the repository, use separate environment directories or branches when
 different workspaces require different VM sets.
 
-## Persistent S3 backend
+## State
 
-The environment declares a partial S3 backend in `backend.tf`. It uses
-`backend.hcl` for environment-specific settings and standard AWS credential
-environment variables for authentication.
+This environment has no backend configured, so Terraform uses local state.
+That is suitable for local validation but not a reliable deployment model in
+Semaphore because task runners may have ephemeral workspaces.
 
-### 1. Prepare S3 storage
+Before managing real infrastructure, configure a persistent remote backend
+such as S3-compatible storage, Azure Storage, or Terraform Cloud. Add the
+backend block to `versions.tf` or a dedicated `backend.tf`, then provide
+backend credentials through Semaphore's secrets.
 
-Create an S3 bucket for Terraform state and enable:
+Keep backend state encrypted and restrict access to it. If migrating existing
+local state, run `terraform init -migrate-state` once using the backend
+credentials.
 
-- Bucket versioning
-- Server-side encryption
-- Block Public Access
-
-Use a unique bucket and keep the state key dedicated to this environment:
-
-```text
-proxmox/homelab/terraform.tfstate
-```
-
-For AWS, create a DynamoDB table for locking when using Terraform 1.6-1.9.
-Terraform 1.10+ can use S3-native locking with `use_lockfile = true`.
-
-For S3-compatible storage such as MinIO, configure the endpoint and path-style
-requests as described in `backend.hcl.example`. Use a lock mechanism supported
-by that service; S3-native lock files require Terraform 1.10+.
-
-### 2. Create backend configuration
-
-From this directory:
-
-```sh
-cp backend.hcl.example backend.hcl
-```
-
-Edit `backend.hcl`:
-
-- Set `bucket` to the state bucket.
-- Keep `key` unique for this environment.
-- Set `region` to the S3 region.
-- Set `dynamodb_table` for Terraform 1.6-1.9 locking.
-- Set `use_lockfile = true` for Terraform 1.10+ S3-native locking.
-- For S3-compatible storage, uncomment `endpoint`, `use_path_style`, and the
-  skip-validation options.
-
-Do not put credentials in `backend.hcl`. `backend.hcl` is ignored by Git.
-
-### 3. Configure credentials
-
-For AWS:
-
-```sh
-export AWS_ACCESS_KEY_ID='replace-with-access-key'
-export AWS_SECRET_ACCESS_KEY='replace-with-secret-key'
-export AWS_SESSION_TOKEN='replace-with-session-token' # Optional
-```
-
-For S3-compatible storage, set the same variables to the service credentials.
-The credentials need permission to read, write, list, and lock the state
-object. For S3-native locking, they also need permission to create and delete
-the `.tflock` object.
-
-### 4. Initialize and migrate state
-
-For a new environment:
-
-```sh
-terraform init -backend-config=backend.hcl
-```
-
-To migrate existing local state:
-
-```sh
-terraform state pull > terraform.tfstate.backup
-terraform init -backend-config=backend.hcl -migrate-state
-```
-
-Keep the backup until the remote state has been verified. If the backend
-configuration changes later, run:
-
-```sh
-terraform init -backend-config=backend.hcl -reconfigure
-```
-
-### 5. Semaphore
-
-Add the S3 credentials to the Semaphore Variable Group's **Secrets** tab as
-environment variables:
-
-| Semaphore key | Value |
-| --- | --- |
-| `AWS_ACCESS_KEY_ID` | S3 access key |
-| `AWS_SECRET_ACCESS_KEY` | S3 secret key |
-| `AWS_SESSION_TOKEN` | Optional temporary session token |
-| `AWS_REGION` | S3 region |
-
-Semaphore runs `terraform init` automatically. To supply the backend config,
-set `TF_CLI_ARGS_init` in the Variable Group:
-
-```text
--backend-config=backend.hcl
-```
-
-The runner must have a `backend.hcl` file. Create it from the committed example
-as part of the task setup, or use `TF_CLI_ARGS_init` with explicit backend
-configuration arguments. Never store S3 credentials in `backend.hcl`.
-
-For an existing local state in Semaphore, run a controlled one-time
-`terraform init -migrate-state` task with the backend credentials before
-normal plan/apply tasks.
-
-Keep backend state encrypted and restrict bucket and lock access. The
-Terraform state can contain sensitive values, even when resource outputs are
-marked sensitive.
+Semaphore's built-in HTTP backend is available in its Pro edition. Otherwise,
+use an external backend supported by Terraform/OpenTofu.

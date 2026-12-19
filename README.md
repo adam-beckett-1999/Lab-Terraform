@@ -52,10 +52,15 @@ so the provider lock file and configuration are discovered automatically.
 
 ### State and Semaphore
 
-The Proxmox homelab environment uses a persistent S3 backend. Its
-`backend.hcl.example` file documents AWS and S3-compatible settings. Copy it
-to `backend.hcl`, set the bucket and state key, and provide credentials through
-environment variables or Semaphore secrets.
+An environment without a backend uses local state. That is suitable for local
+validation but not a reliable deployment model in Semaphore because task
+runners may have ephemeral workspaces.
 
-The environment README includes the bucket, locking, migration, and Semaphore
-setup guide. Keep backend state encrypted and restrict access to it.
+Before managing real infrastructure, configure a persistent remote backend
+for the environment, such as S3-compatible storage, Azure Storage, or Terraform
+Cloud. Add the backend block to `versions.tf` or a dedicated `backend.tf`,
+then provide backend credentials through Semaphore's secrets. Keep backend
+state encrypted and restrict access to it.
+
+Semaphore's built-in HTTP backend is available in its Pro edition. Otherwise,
+use an external backend supported by Terraform/OpenTofu.
