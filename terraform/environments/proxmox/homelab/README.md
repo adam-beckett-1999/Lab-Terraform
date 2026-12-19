@@ -141,11 +141,11 @@ inherited SMBIOS text fields on existing clones. The cleanup uses
 token must have permission to update the configured VMIDs. The cleanup ignores
 VMs that do not exist yet.
 
-The same preflight returns the IDs of existing VMs. Terraform automatically
-imports those VMs into the current state before planning. Existing VMs are
-managed without a clone block, while missing VMIDs use the clone block and are
-created from their configured templates. This makes deployment safe when the
-local state is reset but the VMs already exist.
+The provider's VM-list data source identifies configured VMIDs that already
+exist. Terraform automatically imports those VMs into the current state before
+planning. Existing VMs are managed without a clone block, while missing VMIDs
+use the clone block and are created from their configured templates. This
+makes deployment safe when the local state is reset but the VMs already exist.
 
 Static IPv4 examples:
 

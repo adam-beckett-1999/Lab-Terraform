@@ -12,7 +12,7 @@ locals {
       memory_mb               = 8192
       network_bridge          = "vmbr0"
       ipv4_address            = "dhcp"
-      started                 = false
+      started                 = true
       on_boot                 = true
       datastore_id            = "local-zfs"
       disk_size_gb            = 50
@@ -39,7 +39,7 @@ locals {
       memory_mb               = 8192
       network_bridge          = "vmbr0"
       ipv4_address            = "dhcp"
-      started                 = false
+      started                 = true
       on_boot                 = true
       datastore_id            = "local-zfs"
       disk_size_gb            = 50
@@ -66,7 +66,7 @@ locals {
       memory_mb               = 8192
       network_bridge          = "vmbr0"
       ipv4_address            = "dhcp"
-      started                 = false
+      started                 = true
       on_boot                 = true
       datastore_id            = "local-zfs"
       disk_size_gb            = 50

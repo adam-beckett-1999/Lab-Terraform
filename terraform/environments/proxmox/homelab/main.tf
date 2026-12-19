@@ -1,8 +1,17 @@
 data "proxmox_version" "current" {}
 
 locals {
-  existing_vms = jsondecode(data.external.clear_smbios.result.existing_vms)
+  existing_vms = {
+    for name, vm in local.proxmox_vms :
+    name => "${vm.node_name}/${vm.vm_id}"
+    if anytrue([
+      for existing in data.proxmox_virtual_environment_vms.current.vms :
+      existing.node_name == vm.node_name && existing.vm_id == vm.vm_id
+    ])
+  }
 }
+
+data "proxmox_virtual_environment_vms" "current" {}
 
 data "external" "clear_smbios" {
   program = ["python3", "${path.module}/scripts/clear_smbios.py"]
@@ -12,8 +21,7 @@ data "external" "clear_smbios" {
     insecure  = tostring(var.proxmox_insecure)
     api_token = coalesce(var.proxmox_api_token, "")
     vms = jsonencode([
-      for name, vm in local.proxmox_vms : {
-        name      = name
+      for vm in local.proxmox_vms : {
         node_name = vm.node_name
         vm_id     = vm.vm_id
       }

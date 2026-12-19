@@ -34,8 +34,6 @@ def main():
     insecure = query["insecure"].lower() == "true"
     vms = json.loads(query["vms"])
     token = query.get("api_token") or os.environ.get("PROXMOX_VE_API_TOKEN")
-    existing_vms = {}
-
     if not token:
         raise RuntimeError(
             "proxmox_api_token or PROXMOX_VE_API_TOKEN is not set"
@@ -44,7 +42,6 @@ def main():
     for vm in vms:
         node_name = urllib.parse.quote(vm["node_name"], safe="")
         vm_id = vm["vm_id"]
-        vm_name = vm["name"]
         config_url = f"{endpoint}/api2/json/nodes/{node_name}/qemu/{vm_id}/config"
 
         try:
@@ -57,8 +54,6 @@ def main():
                 f"failed to read VM {vm_id} on node {vm['node_name']}: "
                 f"HTTP {error.code}: {body}"
             ) from error
-
-        existing_vms[vm_name] = f"{vm['node_name']}/{vm_id}"
 
         stable_uuid = uuid.uuid5(
             uuid.NAMESPACE_DNS,
@@ -79,14 +74,7 @@ def main():
                 f"{vm['node_name']}: HTTP {error.code}: {body}"
             ) from error
 
-    print(
-        json.dumps(
-            {
-                "status": "cleared",
-                "existing_vms": json.dumps(existing_vms),
-            }
-        )
-    )
+    print(json.dumps({"status": "cleared"}))
 
 
 try:
