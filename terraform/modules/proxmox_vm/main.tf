@@ -42,6 +42,10 @@ resource "proxmox_virtual_environment_vm" "this" {
     }
   }
 
+  # Clear inherited SMBIOS fields that the provider cannot decode.
+  smbios {
+  }
+
   initialization {
     datastore_id = var.cloud_init_datastore_id
     upgrade      = var.cloud_init_upgrade
