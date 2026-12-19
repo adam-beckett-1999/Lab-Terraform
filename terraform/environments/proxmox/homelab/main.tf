@@ -28,12 +28,6 @@ module "proxmox_vms" {
   cloud_init_password     = var.cloud_init_password
   cloud_init_ssh_keys     = try(each.value.cloud_init_ssh_keys, null)
   cloud_init_upgrade      = try(each.value.cloud_init_upgrade, null)
-  smbios_family           = try(each.value.smbios_family, null)
-  smbios_manufacturer     = try(each.value.smbios_manufacturer, null)
-  smbios_product          = try(each.value.smbios_product, null)
-  smbios_serial           = try(each.value.smbios_serial, null)
-  smbios_sku              = try(each.value.smbios_sku, null)
-  smbios_version          = try(each.value.smbios_version, null)
   clone_full              = try(each.value.clone_full, true)
   clone_retries           = try(each.value.clone_retries, 3)
 }

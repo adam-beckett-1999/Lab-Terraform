@@ -171,42 +171,6 @@ variable "cloud_init_upgrade" {
   default     = null
 }
 
-variable "smbios_family" {
-  description = "The SMBIOS family value."
-  type        = string
-  default     = null
-}
-
-variable "smbios_manufacturer" {
-  description = "The SMBIOS manufacturer value."
-  type        = string
-  default     = null
-}
-
-variable "smbios_product" {
-  description = "The SMBIOS product value."
-  type        = string
-  default     = null
-}
-
-variable "smbios_serial" {
-  description = "The SMBIOS serial value."
-  type        = string
-  default     = null
-}
-
-variable "smbios_sku" {
-  description = "The SMBIOS SKU value."
-  type        = string
-  default     = null
-}
-
-variable "smbios_version" {
-  description = "The SMBIOS version value."
-  type        = string
-  default     = null
-}
-
 variable "started" {
   description = "Whether the VM should be started after creation."
   type        = bool

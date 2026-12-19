@@ -126,14 +126,6 @@ locals {
 | `cloud_init_password` | Optional sensitive password created by cloud-init |
 | `cloud_init_ssh_keys` | SSH public keys added by cloud-init |
 | `cloud_init_upgrade` | Upgrade packages during first boot |
-| `smbios_family` | SMBIOS family value |
-| `smbios_manufacturer` | SMBIOS manufacturer value |
-| `smbios_product` | SMBIOS product value |
-| `smbios_serial` | SMBIOS serial value |
-| `smbios_version` | SMBIOS version value |
-
-The example uses the SMBIOS values populated by the Debian template. The
-template's UUID is blank, so the provider generates a new UUID for the clone.
 | `clone_full` | Full clone (`true`) or linked clone (`false`) |
 | `clone_retries` | Clone retry count |
 
