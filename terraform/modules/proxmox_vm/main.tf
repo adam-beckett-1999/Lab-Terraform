@@ -42,6 +42,15 @@ resource "proxmox_virtual_environment_vm" "this" {
     }
   }
 
+  dynamic "disk" {
+    for_each = var.disk_size_gb == null ? [] : [var.disk_size_gb]
+
+    content {
+      interface = "scsi0"
+      size      = disk.value
+    }
+  }
+
   # Clear inherited SMBIOS fields that the provider cannot decode.
   smbios {
   }

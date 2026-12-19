@@ -94,6 +94,17 @@ variable "datastore_id" {
   default     = null
 }
 
+variable "disk_size_gb" {
+  description = "The target size in GB for the primary scsi0 disk."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.disk_size_gb == null || var.disk_size_gb >= 1
+    error_message = "The disk size must be at least 1 GB."
+  }
+}
+
 variable "cloud_init_datastore_id" {
   description = "The datastore to use for the cloud-init disk."
   type        = string

@@ -20,6 +20,7 @@ module "proxmox_vms" {
   agent_enabled           = try(each.value.agent_enabled, null)
   network_bridge          = try(each.value.network_bridge, null)
   datastore_id            = try(each.value.datastore_id, null)
+  disk_size_gb            = try(each.value.disk_size_gb, null)
   cloud_init_datastore_id = try(each.value.cloud_init_datastore_id, null)
   ipv4_gateway            = try(each.value.ipv4_gateway, null)
   cloud_init_dns_domain   = try(each.value.cloud_init_dns_domain, null)

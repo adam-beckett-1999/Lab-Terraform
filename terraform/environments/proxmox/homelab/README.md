@@ -118,6 +118,7 @@ locals {
 | `agent_enabled` | Enable the QEMU guest agent |
 | `network_bridge` | Optional bridge, such as `vmbr0` |
 | `datastore_id` | Datastore for the cloned VM |
+| `disk_size_gb` | Target size in GB for the primary `scsi0` disk |
 | `cloud_init_datastore_id` | Datastore for the cloud-init disk |
 | `ipv4_gateway` | IPv4 gateway for static cloud-init networking |
 | `cloud_init_dns_domain` | DNS search domain |
