@@ -1,9 +1,26 @@
 data "proxmox_version" "current" {}
 
+data "external" "clear_smbios" {
+  program = ["python3", "${path.module}/scripts/clear_smbios.py"]
+
+  query = {
+    endpoint = var.proxmox_endpoint
+    insecure = tostring(var.proxmox_insecure)
+    vms = jsonencode([
+      for vm in local.proxmox_vms : {
+        node_name = vm.node_name
+        vm_id     = vm.vm_id
+      }
+    ])
+  }
+}
+
 module "proxmox_vms" {
   for_each = local.proxmox_vms
 
   source = "../../../modules/proxmox_vm"
+
+  depends_on = [data.external.clear_smbios]
 
   name                    = each.value.name
   vm_id                   = each.value.vm_id

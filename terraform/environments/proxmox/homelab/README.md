@@ -135,6 +135,11 @@ are not explicitly managed. For example, if `network_bridge` is omitted, the
 module does not add a new network device and the clone retains the template's
 existing network configuration.
 
+Before refreshing the VM resources, Terraform calls the Proxmox API to clear
+inherited SMBIOS text fields on existing clones. Set `PROXMOX_VE_API_TOKEN` in
+the environment for this cleanup; the API token must have permission to update
+the configured VMIDs. The cleanup ignores VMs that do not exist yet.
+
 Static IPv4 examples:
 
 ```hcl
