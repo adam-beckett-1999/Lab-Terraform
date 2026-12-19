@@ -10,25 +10,16 @@ This environment uses the
 [bpg/proxmox](https://registry.terraform.io/providers/bpg/proxmox/latest)
 provider to create full clones from existing Proxmox VM templates.
 
-The VM list is committed in `vms.tf` as the `local.proxmox_vms` map. The
-environment passes each entry to the reusable `terraform/modules/proxmox_vm`
-module, which applies the requested CPU, memory, clone, network, and lifecycle
-settings.
-
-The example configuration creates one VM:
-
-| Name             | VMID | Template            | Node                | CPU                 | Memory |
-| ---------------- | ---- | ------------------- | ------------------- | ------------------- | ------ |
-| VM-DEB-DOCKER-01 | 210  | Debian 13 (VMID 1000) | LAB-PROXMOX-HV-01 | 2 sockets x 4 cores | 8192 MB |
-
-The example uses DHCP and leaves the VM stopped. The Ubuntu 26.04 template is
-VMID 1002 and can be selected by setting `template_vmid = 1002`.
+The environment passes each VM definition to the reusable
+`terraform/modules/proxmox_vm` module, which applies the requested CPU, memory,
+clone, network, and lifecycle settings.
 
 ## Requirements
 
 - Terraform 1.6+ or OpenTofu 1.6+
 - A Proxmox VE API endpoint
 - A Proxmox API token
+- Python 3 for the SMBIOS preflight program
 - Existing Proxmox templates with the VMIDs listed in `proxmox_vms`
 - Permission to clone VMs and manage the selected node and datastore
 
@@ -49,7 +40,7 @@ Edit `terraform.tfvars`:
 2. Replace the API token placeholder.
 3. Set `proxmox_insecure = true` only if the endpoint uses a trusted
    self-signed certificate.
-4. Review the committed VM entries in `vms.tf`. Use unique VM names and VMIDs.
+4. Review the committed VM definitions. Use unique VM names and VMIDs.
 5. Uncomment optional settings as needed.
 
 The `.tfvars` file is ignored by Git. Never commit real credentials.
@@ -81,19 +72,19 @@ non-sensitive output.
 
 ## Configuring VMs
 
-Each entry in `local.proxmox_vms` uses the following shape in `vms.tf`:
+Each entry in `local.proxmox_vms` uses the following generic shape:
 
 ```hcl
 locals {
   proxmox_vms = {
-    "VM-DEB-DOCKER-01" = {
-      name          = "VM-DEB-DOCKER-01"
-      vm_id         = 210
-      template_vmid = 1000
-      node_name     = "LAB-PROXMOX-HV-01"
-      cpu_cores     = 4
-      cpu_sockets   = 2
-      memory_mb     = 8192
+    "<vm-key>" = {
+      name          = "<vm-name>"
+      vm_id         = <vmid>
+      template_vmid = <template-vmid>
+      node_name     = "<proxmox-node-name>"
+      cpu_cores     = <cpu-cores>
+      cpu_sockets   = <cpu-sockets>
+      memory_mb     = <memory-mb>
       ipv4_address  = "dhcp"
       started       = false
     }
@@ -105,7 +96,7 @@ locals {
 | --- | --- |
 | `name` | VM name and DNS-compatible name |
 | `vm_id` | Unique VMID for the new VM |
-| `template_vmid` | Existing template VMID, such as 1000 or 1002 |
+| `template_vmid` | Existing template VMID |
 | `node_name` | Proxmox node that hosts the VM |
 | `cpu_cores` | CPU cores per socket |
 | `cpu_sockets` | Number of CPU sockets |
@@ -199,8 +190,8 @@ Create a Variable Group for this environment. In the Variable Group's
 variables** section.
 
 Terraform input variables must use the `TF_VAR_` prefix. Semaphore's
-**Environment variables** section exports them to Terraform. The VM list is
-not passed through Semaphore; it comes from the committed `vms.tf` file.
+**Environment variables** section exports them to Terraform. VM definitions
+are supplied by the repository configuration.
 
 Create these keys:
 
@@ -230,7 +221,7 @@ In **Task Templates**, create a new template and configure:
 - **Name:** `Proxmox homelab`
 - **App:** Terraform or OpenTofu
 - **Repository:** the repository added above
-- **Branch:** `main` or another branch that contains the current `vms.tf`
+- **Branch:** `main` or another branch containing the environment configuration
 - **Playbook / Script filename:** `terraform/environments/proxmox/homelab`
 - **Variable Group:** the Variable Group created above
 - **Inventory:** leave empty unless you intentionally use a Terraform workspace
@@ -261,8 +252,8 @@ If the endpoint certificate does not validate, confirm that
 For production, configure a certificate whose hostname or IP subject
 alternative name matches the endpoint and keep the value `false`.
 
-If the plan is successful, the output should include the planned clone for
-`VM-DEB-DOCKER-01` and no unexpected resources.
+If the plan is successful, verify that it contains only the expected VM
+additions, changes, or imports.
 
 ### 5. Apply the deployment
 
@@ -273,12 +264,11 @@ Use the confirmation prompt for normal deployments. Enable **Auto Approve**
 only for a controlled, repeatable workflow where the plan has already been
 reviewed.
 
-After apply, check the task log and the Proxmox UI. The VM should exist on
-`LAB-PROXMOX-HV-01` with VMID 210.
+After apply, check the task log and the Proxmox UI for the configured VMs.
 
 ### Updating the VM set
 
-1. Edit `local.proxmox_vms` in `vms.tf`.
+1. Edit the committed VM definitions.
 2. Run a plan task.
 3. Review the plan.
 4. Apply the change.
@@ -299,17 +289,11 @@ different workspaces require different VM sets.
 ## State
 
 This environment has no backend configured, so Terraform uses local state.
-That is suitable for local validation but not a reliable deployment model in
-Semaphore because task runners may have ephemeral workspaces.
+The automatic import workflow reconstructs state for configured VMs that
+already exist, so a reset local state does not cause Terraform to delete and
+recreate them. Terraform still needs a persistent state store for reliable
+multi-run workflows, drift detection, and safe concurrent deployments.
 
-Before managing real infrastructure, configure a persistent remote backend
-such as S3-compatible storage, Azure Storage, or Terraform Cloud. Add the
-backend block to `versions.tf` or a dedicated `backend.tf`, then provide
-backend credentials through Semaphore's secrets.
-
-Keep backend state encrypted and restrict access to it. If migrating existing
-local state, run `terraform init -migrate-state` once using the backend
-credentials.
-
-Semaphore's built-in HTTP backend is available in its Pro edition. Otherwise,
-use an external backend supported by Terraform/OpenTofu.
+If you later configure a remote backend, keep state encrypted and restrict
+access to it. Semaphore's built-in HTTP backend is available in its Pro edition;
+otherwise, use an external backend supported by Terraform/OpenTofu.
