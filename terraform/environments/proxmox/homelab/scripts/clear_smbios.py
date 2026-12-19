@@ -33,7 +33,7 @@ def main():
     endpoint = query["endpoint"].rstrip("/")
     insecure = query["insecure"].lower() == "true"
     vms = json.loads(query["vms"])
-    token = os.environ.get("PROXMOX_VE_API_TOKEN")
+    token = query.get("api_token") or os.environ.get("PROXMOX_VE_API_TOKEN")
 
     if not token:
         raise RuntimeError("PROXMOX_VE_API_TOKEN is not set")

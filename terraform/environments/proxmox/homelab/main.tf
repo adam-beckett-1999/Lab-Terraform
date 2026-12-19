@@ -4,9 +4,10 @@ data "external" "clear_smbios" {
   program = ["python3", "${path.module}/scripts/clear_smbios.py"]
 
   query = {
-    endpoint = var.proxmox_endpoint
-    insecure = tostring(var.proxmox_insecure)
-    vms = jsonencode([
+    endpoint  = var.proxmox_endpoint
+    insecure  = tostring(var.proxmox_insecure)
+    api_token = coalesce(var.proxmox_api_token, "")
+    vms       = jsonencode([
       for vm in local.proxmox_vms : {
         node_name = vm.node_name
         vm_id     = vm.vm_id
