@@ -22,10 +22,10 @@ locals {
       # cloud_init_dns_servers  = ["10.0.20.1", "1.1.1.1"]
       # cloud_init_username     = "debian"
       # cloud_init_ssh_keys     = ["ssh-ed25519 AAAA..."]
-      cloud_init_upgrade      = true
-      agent_enabled = true
-      clone_full    = true
-      clone_retries = 3
+      cloud_init_upgrade = true
+      agent_enabled      = true
+      clone_full         = true
+      clone_retries      = 3
     }
     "VM-DEB-DOCKER-02" = {
       name                    = "VM-DEB-DOCKER-02"
@@ -49,10 +49,10 @@ locals {
       # cloud_init_dns_servers  = ["10.0.20.1", "1.1.1.1"]
       # cloud_init_username     = "debian"
       # cloud_init_ssh_keys     = ["ssh-ed25519 AAAA..."]
-      cloud_init_upgrade      = true
-      agent_enabled = true
-      clone_full    = true
-      clone_retries = 3
+      cloud_init_upgrade = true
+      agent_enabled      = true
+      clone_full         = true
+      clone_retries      = 3
     }
     "VM-DEB-DOCKER-03" = {
       name                    = "VM-DEB-DOCKER-03"
@@ -76,10 +76,10 @@ locals {
       # cloud_init_dns_servers  = ["10.0.20.1", "1.1.1.1"]
       # cloud_init_username     = "debian"
       # cloud_init_ssh_keys     = ["ssh-ed25519 AAAA..."]
-      cloud_init_upgrade      = true
-      agent_enabled = true
-      clone_full    = true
-      clone_retries = 3
+      cloud_init_upgrade = true
+      agent_enabled      = true
+      clone_full         = true
+      clone_retries      = 3
     }
   }
 }

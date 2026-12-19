@@ -46,8 +46,9 @@ resource "proxmox_virtual_environment_vm" "this" {
     for_each = var.disk_size_gb == null ? [] : [var.disk_size_gb]
 
     content {
-      interface = "scsi0"
-      size      = disk.value
+      interface    = "scsi0"
+      datastore_id = var.datastore_id
+      size         = disk.value
     }
   }
 

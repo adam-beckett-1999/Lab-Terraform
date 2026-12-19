@@ -7,7 +7,7 @@ data "external" "clear_smbios" {
     endpoint  = var.proxmox_endpoint
     insecure  = tostring(var.proxmox_insecure)
     api_token = coalesce(var.proxmox_api_token, "")
-    vms       = jsonencode([
+    vms = jsonencode([
       for vm in local.proxmox_vms : {
         node_name = vm.node_name
         vm_id     = vm.vm_id

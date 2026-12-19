@@ -89,7 +89,7 @@ variable "network_bridge" {
 }
 
 variable "datastore_id" {
-  description = "The datastore to use for the cloned VM."
+  description = "The datastore to use for the cloned VM and its primary disk."
   type        = string
   default     = null
 }
