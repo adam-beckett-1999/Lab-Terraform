@@ -195,12 +195,12 @@ are supplied by the repository configuration.
 
 Create these keys:
 
-| Semaphore key                  | Value |
-| ------------------------------ | ----- |
-| `TF_VAR_proxmox_endpoint`      | `https://proxmox.example.com:8006/` |
-| `TF_VAR_proxmox_api_token`     | `terraform@pve!provider=secret` |
-| `TF_VAR_proxmox_insecure`      | `false`; use `true` only for a trusted test endpoint with a self-signed certificate |
-| `TF_VAR_cloud_init_password`   | Optional cloud-init password |
+| Semaphore key | Value |
+| --- | --- |
+| `TF_VAR_proxmox_endpoint` | `https://proxmox.example.com:8006/` |
+| `TF_VAR_proxmox_api_token` | `terraform@pve!provider=secret` |
+| `TF_VAR_proxmox_insecure` | `false`; use `true` only for a trusted test endpoint with a self-signed certificate |
+| `TF_VAR_cloud_init_password` | Optional cloud-init password |
 
 Store `TF_VAR_proxmox_api_token` in the Variable Group's **Secrets** tab.
 Store `TF_VAR_cloud_init_password` in the **Secrets** tab when a cloud-init
