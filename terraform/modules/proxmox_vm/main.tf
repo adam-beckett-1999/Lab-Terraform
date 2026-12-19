@@ -8,11 +8,15 @@ resource "proxmox_virtual_environment_vm" "this" {
   tags            = var.tags
   on_boot         = var.on_boot
 
-  clone {
-    vm_id        = var.template_vmid
-    full         = var.clone_full
-    retries      = var.clone_retries
-    datastore_id = var.datastore_id
+  dynamic "clone" {
+    for_each = var.clone_enabled ? [1] : []
+
+    content {
+      vm_id        = var.template_vmid
+      full         = var.clone_full
+      retries      = var.clone_retries
+      datastore_id = var.datastore_id
+    }
   }
 
   cpu {

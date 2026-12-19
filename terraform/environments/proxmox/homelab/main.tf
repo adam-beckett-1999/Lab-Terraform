@@ -1,5 +1,9 @@
 data "proxmox_version" "current" {}
 
+locals {
+  existing_vms = jsondecode(data.external.clear_smbios.result.existing_vms)
+}
+
 data "external" "clear_smbios" {
   program = ["python3", "${path.module}/scripts/clear_smbios.py"]
 
@@ -8,7 +12,8 @@ data "external" "clear_smbios" {
     insecure  = tostring(var.proxmox_insecure)
     api_token = coalesce(var.proxmox_api_token, "")
     vms = jsonencode([
-      for vm in local.proxmox_vms : {
+      for name, vm in local.proxmox_vms : {
+        name      = name
         node_name = vm.node_name
         vm_id     = vm.vm_id
       }
@@ -39,6 +44,7 @@ module "proxmox_vms" {
   network_bridge          = try(each.value.network_bridge, null)
   datastore_id            = try(each.value.datastore_id, null)
   disk_size_gb            = try(each.value.disk_size_gb, null)
+  clone_enabled           = !contains(keys(local.existing_vms), each.key)
   cloud_init_datastore_id = try(each.value.cloud_init_datastore_id, null)
   ipv4_gateway            = try(each.value.ipv4_gateway, null)
   cloud_init_dns_domain   = try(each.value.cloud_init_dns_domain, null)

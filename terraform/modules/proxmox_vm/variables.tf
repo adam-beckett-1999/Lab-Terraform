@@ -117,6 +117,12 @@ variable "clone_full" {
   default     = true
 }
 
+variable "clone_enabled" {
+  description = "Whether to include the clone block."
+  type        = bool
+  default     = true
+}
+
 variable "clone_retries" {
   description = "The number of retries for Proxmox clone operations."
   type        = number
